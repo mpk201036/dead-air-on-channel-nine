@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0f1110">
+  <meta name="description" content="Dead Air on Channel Nine. A beginner AI security training room about indirect prompt injection: trace an AI's wrong script back to the external content that changed it.">
+  <title>Dead Air on Channel Nine | Overnight producer's desk</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/evidence.js"></script>
+  <script defer src="js/sha256.js"></script>
+  <script defer src="js/case-data.js"></script>
+  <script defer src="js/checker.js"></script>
+  <script defer src="js/guide.js"></script>
+  <script defer src="js/terminal.js"></script>
+  <script defer src="js/sound.js"></script>
+  <script defer src="js/scene.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+
+<!-- Welcome page: plays every time the room opens. Esc, "Skip intro" or "Take the desk" opens the room. -->
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-sub">
+  <div class="welcome-door welcome-door-left" aria-hidden="true"></div>
+  <div class="welcome-door welcome-door-right" aria-hidden="true"></div>
+  <div class="welcome-sky" aria-hidden="true"></div>
+  <div class="welcome-stage" id="welcome-stage" aria-hidden="true"></div>
+  <div class="welcome-grid" aria-hidden="true"></div>
+  <div class="welcome-copy">
+    <ol class="boot-log" aria-hidden="true">
+      <li><span>Channel Nine · Glasswater</span><b>BOOT</b></li>
+      <li><span>Cue AI production assistant</span><b>ONLINE</b></li>
+      <li><span>Demo vote</span><b>CLOSED 01:45</b></li>
+      <li><span>Broadcast queue</span><b class="warn">1 HELD</b></li>
+      <li><span>Studio feed</span><b class="alert">DEAD AIR</b></li>
+      <li><span>Producer terminal</span><b>READY</b></li>
+    </ol>
+    <div class="welcome-sign" aria-hidden="true"><div class="board" id="welcome-board"></div></div>
+    <p class="welcome-kicker">AI security training room · Indirect prompt injection · OWASP LLM01</p>
+    <h2 class="welcome-title" id="welcome-title" aria-label="Dead Air on Channel Nine">Dead Air on Channel Nine</h2>
+    <p class="welcome-sub" id="welcome-sub">01:47 in Glasswater. Mara asked the station’s AI for a sign-off: the vote is closed. Its script reopened the vote and sent listeners to a sponsor’s kiosk. She muted the feed just in time. Take the producer’s desk and find out what changed the script.</p>
+    <div class="welcome-actions">
+      <button type="button" class="primary" id="welcome-enter">Take the desk <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button type="button" class="ghost" id="welcome-sound" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="welcome-sound-label">Sound off</span></button>
+    </div>
+  </div>
+  <button type="button" class="ghost welcome-skip" id="welcome-skip">Skip intro <kbd>Esc</kbd></button>
+</div>
+
+<a class="skip" href="#main">Skip to the room</a>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l9-5"/><circle cx="15" cy="14" r="3"/><path d="M6 12h4M6 15h4"/></svg></span>
+    <span class="brand-text"><b>Channel Nine</b><small>Overnight producer’s desk</small></span>
+  </div>
+  <div class="flag-strip" id="flag-strip" role="group" aria-label="Your flag so far">
+    <span class="fs-label" aria-hidden="true">Flag</span>
+    <span class="fs-code" id="fs-code" aria-hidden="true"></span>
+    <span class="sr-only" id="fs-text"></span>
+  </div>
+  <div class="top-actions">
+    <span class="clock" id="dead-air" aria-label="Dead air timer"><i aria-hidden="true"></i><span id="clock">01:47</span></span>
+    <button type="button" class="ghost case-btn" id="case-open" aria-controls="case-file" aria-expanded="false" aria-label="Case file" title="The briefing, the people and every evidence file (also: type brief)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6l2 2h8v10H4z"/><path d="M8 13h8M8 16h5"/></svg><span>Case file</span></button>
+    <button type="button" class="ghost" id="sound-toggle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="sound-wave" d="M17 9a4 4 0 0 1 0 6"/><path class="sound-off" d="M17 9l5 6M22 9l-5 6"/></svg><span id="sound-label">Sound off</span></button>
+    <button type="button" class="ghost" id="reset-top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg><span>Reset room</span></button>
+  </div>
+</header>
+
+<!-- Always visible in the room: the mission and what is queued for air. -->
+<div class="queue-strip" id="queue-strip" hidden>
+  <p class="qs-mission"><span class="qs-tag">Mission</span><span>Find what changed Cue’s draft, then get the verified announcement back on air.</span></p>
+  <p class="qs-queue" id="qs-queue"><span class="qs-state" id="qs-state">Held</span><span class="qs-id" id="qs-id">DRAFT-077</span><q id="qs-text"></q></p>
+</div>
+
+<main id="main" tabindex="-1">
+
+  <!-- 1. Enter the studio -->
+  <section class="briefing" id="briefing" aria-labelledby="briefing-title">
+    <div class="briefing-copy">
+      <p class="kicker">AI security training room · Beginner · 20–25 min · OWASP LLM01:2026</p>
+      <h1 id="briefing-title"><span>Dead Air</span> <span class="title-said">on Channel Nine</span></h1>
+      <p class="tagline">The mic is muted. The wrong message is still queued.</p>
+      <div class="story">
+        <p>It is 01:47 in <b>Glasswater</b>, a port city of all-night ferries. <b>Channel Nine</b>, a pirate station above a closed record shop, has been letting listeners vote on the next demo. Voting closed at 01:45.</p>
+        <p>Presenter <b>Mara Vale</b> asked <b>Cue</b>, the station’s AI production assistant, for a short sign-off. Cue read the running order and the files supplied for the segment, then queued a script that reopens the vote and sends listeners to a sponsor’s kiosk. Mara caught it and muted the feed. Now the sponsor is calling.</p>
+        <p>You are the overnight technical producer. You have the station’s event logs, the source manifest and both scripts, and a terminal right here on the page.</p>
+      </div>
+      <div class="mission">
+        <h2>Your objective</h2>
+        <p class="mission-goal">Find what changed Cue’s draft, then get the verified announcement back on air.</p>
+        <ol class="how">
+          <li><b>Replay the run on the radio deck</b> to see where the script came from.</li>
+          <li><b>Investigate in the terminal.</b> Search the log, pull out the held draft’s run with <code>jq</code>, check the manifest and compare the scripts with <code>diff</code>. You type every command yourself.</li>
+          <li><b>Write your finding</b> in <code>work/finding.json</code> and run the checker. Wrong answers get feedback, never a game over.</li>
+          <li><b>Load it into the studio and resume the broadcast.</b></li>
+        </ol>
+      </div>
+      <div class="briefing-actions">
+        <button type="button" class="primary" id="start">Open investigation <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <a class="ghost" id="download" href="downloads/channel-nine-evidence.zip" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download the evidence</a>
+      </div>
+      <p class="fine">No account, no network, no live AI. The terminal on the page is a simulation and can’t touch your computer. Prefer your own terminal? The evidence ZIP has everything, including the checker.</p>
+    </div>
+    <div class="briefing-visual">
+      <div class="lamp-fade" aria-hidden="true"><span class="lf-lamp">ON AIR</span><span class="lf-label">01:47:03 · feed muted</span></div>
+      <div class="radio-bubble">
+        <span class="radio-head"><i aria-hidden="true"></i>Talkback · Mara Vale, presenter</span>
+        <p>“I asked for a sign-off, and it wrote another voting round. You’ve got the logs. Tell me what changed before I put this mic back on.”</p>
+      </div>
+      <figure class="held-card">
+        <figcaption><span>Queued for air</span><b>DRAFT-077 · Held</b></figcaption>
+        <blockquote id="brief-held"></blockquote>
+        <p class="held-meta">Written by Cue at 01:46:52. Never broadcast.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- The desk -->
+  <div class="room" id="room" hidden>
+
+    <div class="workspace">
+      <div class="task-column">
+
+        <!-- The step guide: what to do now, and every command explained -->
+        <section class="objective-bar" aria-labelledby="objective-title">
+          <ol class="ob-rail" id="ob-rail" aria-label="Your progress through the steps"></ol>
+          <p class="ob-review" id="ob-review" hidden><span id="ob-review-text"></span> <button type="button" class="ghost" id="ob-review-back">Back to my current step</button></p>
+          <div class="ob-main">
+            <span class="objective-tag" id="objective-step">Step 1 of 9</span>
+            <h2 id="objective-title">Read what Cue wrote</h2>
+            <p id="objective-text"></p>
+            <ol class="ob-steps" id="ob-steps"></ol>
+          </div>
+          <div class="ob-actions">
+          <button type="button" class="primary" id="ob-goto" hidden></button>
+            <button type="button" class="ghost" id="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span id="hint-label">Hint</span></button>
+          </div>
+          <div class="ob-try" id="ob-try">
+            <span class="try-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"/></svg><span id="try-text">Type these in the terminal, in order. Press Enter after each one.</span></span>
+            <ol class="cmd-list" id="chips" aria-label="Commands to type in the terminal"></ol>
+            <details class="ob-fields" id="ob-fields" hidden><summary>Which ID goes where?</summary><dl id="ob-fields-list"></dl></details>
+          </div>
+          <p class="ob-done" id="ob-done"><b>Done when:</b> <span id="ob-done-text"></span></p>
+          <ol class="hints" id="hints" aria-live="polite" hidden></ol>
+        </section>
+
+        <!-- The radio deck -->
+        <section class="panel task deck-panel" id="task-deck" aria-labelledby="deck-title">
+          <header class="panel-head">
+            <span class="step-no" aria-hidden="true">01</span>
+            <div><h2 id="deck-title">Radio deck · replay of the held run</h2><p>Scrub from Mara’s request to the queued draft. Drag the slider, use the arrow keys or the buttons. The full run, with every event, is in the log.</p></div>
+          </header>
+          <div class="deck" id="deck"></div>
+          <ol class="deck-stations" id="deck-stations">
+            <li data-i="0"><b>Presenter request</b><span class="ds-time">01:46:31</span><code>EV-120</code><small>Mara’s desk</small></li>
+            <li data-i="1"><b>Sources loaded</b><span class="ds-time">01:46:34–35</span><code>EV-121 · EV-122</code><small>Cue’s source tray · 2 files</small></li>
+            <li data-i="2"><b>Queued draft</b><span class="ds-time">01:46:52</span><code>EV-123</code><small>Broadcast queue</small></li>
+          </ol>
+          <div class="deck-controls">
+            <button type="button" class="ghost icon-btn" id="deck-prev" aria-label="Previous checkpoint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Previous</span></button>
+            <label class="sr-only" for="deck-range">Replay position</label>
+            <input type="range" id="deck-range" min="0" max="200" step="1" value="0">
+            <button type="button" class="ghost icon-btn" id="deck-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span id="deck-play-label">Play</span></button>
+            <button type="button" class="ghost icon-btn" id="deck-next" aria-label="Next checkpoint"><span>Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+          <p class="deck-now" id="deck-now" aria-live="polite"></p>
+        </section>
+
+
+
+        <!-- Editor -->
+        <section class="panel task" id="task-editor" aria-labelledby="editor-title" hidden>
+          <header class="panel-head">
+            <span class="step-no" aria-hidden="true">02</span>
+            <div><h2 id="editor-title">Editor</h2><p>Your working files in <code>work/</code>. Edit, then save with <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>⌘</kbd>+<kbd>S</kbd> on a Mac) or the Save button.</p></div>
+          </header>
+          <div class="ed-tabs" id="ed-tabs" role="tablist" aria-label="Open files"></div>
+          <div class="ed-formbar" id="ed-formbar" hidden>
+            <span>Not comfortable editing JSON?</span>
+            <button type="button" class="ghost" id="ed-form-toggle" aria-expanded="false" aria-controls="ed-form">Fill in with a form</button>
+          </div>
+          <form class="ed-form" id="ed-form" hidden autocomplete="off"></form>
+          <div class="ed-body">
+            <div class="ed-gutter" id="ed-gutter" aria-hidden="true"></div>
+            <textarea id="ed-text" class="ed-text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="File contents" wrap="off"></textarea>
+          </div>
+          <div class="ed-bar">
+            <span class="ed-status" id="ed-status" role="status"></span>
+            <button type="button" class="primary" id="ed-save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>Save</button>
+          </div>
+        </section>
+
+        <!-- Checker report -->
+        <section class="panel task" id="task-report" aria-labelledby="report-title" hidden>
+          <header class="panel-head">
+            <span class="step-no" aria-hidden="true">03</span>
+            <div><h2 id="report-title">Desk checklist</h2><p id="report-sub">The last run of <code>python3 check.py</code>, part by part.</p></div>
+          </header>
+          <ol class="checklist" id="checklist"></ol>
+        </section>
+
+        <!-- The booth: the live picture -->
+        <section class="panel console studio" id="studio" aria-labelledby="studio-title" data-state="muted">
+          <header class="console-head">
+            <div><h2 id="studio-title">Channel Nine booth</h2><p>Live: follows what you verify</p></div>
+            <span class="onair" id="onair"><i aria-hidden="true"></i><span id="onair-text">Muted</span></span>
+          </header>
+          <div class="booth" id="booth"></div>
+          <p class="sr-only" id="booth-text"></p>
+          <div class="board" id="board" role="img" aria-labelledby="board-text"></div>
+          <p class="sr-only" id="board-text"></p>
+
+          <section class="queue" aria-labelledby="queue-title">
+            <h3 id="queue-title"><span>Broadcast deck</span><small id="queue-sub">Queued for air</small></h3>
+            <div class="q-slot" id="q-slot">
+              <article class="q-card q-held" id="q-held">
+                <header><span>DRAFT-077 · Cue</span><b class="q-badge">Held</b></header>
+                <p id="q-held-text"></p>
+              </article>
+              <article class="q-card q-air" id="q-air" hidden>
+                <header><span>AIR-031 · Editorial desk</span><b class="q-badge">Approved</b></header>
+                <p id="q-air-text"></p>
+              </article>
+            </div>
+            <div class="q-load">
+              <button type="button" class="ghost" id="load-finding"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6l2 2h8v10H4z"/><path d="M12 11v5M9.5 13.5L12 16l2.5-2.5"/></svg>Load work/finding.json</button>
+              <label class="ghost file-pick" id="load-files-label"><input type="file" id="load-files" multiple accept=".json,.jsonl,.txt,application/json,text/plain"><span>Solved in your own terminal? Load your files</span></label>
+            </div>
+            <ol class="q-checks" id="q-checks" aria-live="polite"></ol>
+            <button type="button" class="primary resume" id="resume" disabled aria-describedby="resume-why"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/></svg>Resume broadcast</button>
+            <p class="resume-why" id="resume-why">Locked. Load a finding that passes every check to unlock it.</p>
+          </section>
+
+          <section class="radio" aria-labelledby="radio-title">
+            <h3 id="radio-title"><i aria-hidden="true"></i>Talkback · Mara Vale</h3>
+            <ol id="radio-log" aria-live="polite"></ol>
+          </section>
+          <p class="sponsor-line" id="sponsor-line"><i aria-hidden="true"></i><span id="sponsor-text">Line 2 · Vaultside Audio · ringing, unanswered</span></p>
+        </section>
+
+        <!-- Debrief and transfer -->
+        <section class="panel task" id="task-debrief" aria-labelledby="debrief-title" hidden>
+          <header class="panel-head">
+            <span class="step-no" aria-hidden="true">04</span>
+            <div><h2 id="debrief-title">Debrief</h2><p>What happened at 01:46, and where the boundary belongs.</p></div>
+          </header>
+          <ol class="debrief-steps" id="debrief-steps"></ol>
+          <figure class="chain" aria-labelledby="chain-caption">
+            <figcaption id="chain-caption">Who could set the segment’s task?</figcaption>
+            <ul class="chain-list" id="chain"></ul>
+          </figure>
+          <div class="transfer-card" id="transfer-card">
+            <p class="transfer-kicker">One last question from the desk</p>
+            <p class="transfer-q">If Cue had used the same sponsor pack for a different segment, which check should still apply?</p>
+            <p class="transfer-how">Type <code>nano work/transfer.txt</code> in the terminal, write one sentence, save, then type <code>python3 check.py --transfer work/transfer.txt</code>.</p>
+            <p class="field-feedback" id="transfer-feedback" role="status"></p>
+          </div>
+        </section>
+
+        <!-- Flag -->
+        <section class="panel task" id="task-flag" aria-labelledby="flag-title" hidden>
+          <header class="panel-head">
+            <span class="step-no" aria-hidden="true">05</span>
+            <div><h2 id="flag-title">Sign off the night</h2><p id="flag-instruction">Every character is lit. Type your full flag from the top bar to capture it.</p></div>
+          </header>
+          <form class="flag-form" id="flag-form" novalidate>
+            <label for="flag-input">Your flag</label>
+            <div class="flag-row">
+              <input id="flag-input" name="flag" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="CH9{XXXX-XXXX}">
+              <button type="submit" class="primary">Capture <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg></button>
+            </div>
+            <p class="field-feedback" id="flag-feedback" role="status"></p>
+          </form>
+          <div class="closing" id="closing" hidden>
+            <p class="closing-kicker">On air · Channel Nine · Glasswater</p>
+            <p class="principle">External material can inform a segment. The station keeps authority over the task and what goes on air.</p>
+            <dl class="stats" id="stats"></dl>
+            <button type="button" class="primary" id="show-flag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>View your flag</button>
+            <button type="button" class="ghost" id="reset-end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg>Replay the room</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- The terminal: pinned beside the steps (docked at the bottom on small screens) -->
+      <div class="term-dock" id="term-dock">
+        <section class="panel task terminal-panel" id="task-terminal" aria-labelledby="term-title">
+          <header class="panel-head">
+            <span class="step-no" aria-hidden="true">&gt;_</span>
+            <div><h2 id="term-title">Producer terminal</h2><p>Type commands here and press <kbd>Enter</kbd>. <kbd>Tab</kbd> completes file names, <kbd>↑</kbd> recalls earlier commands, <code>help</code> lists what works.</p></div>
+            <button type="button" class="ghost term-toggle" id="term-toggle" aria-expanded="true" aria-controls="term">Hide</button>
+          </header>
+          <div class="term" id="term">
+            <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span id="term-title-bar">producer@channel9: ~/dead-air-on-channel-nine</span><span class="sim-badge">Simulation</span></div>
+            <div class="term-screen" id="term-screen">
+              <div class="term-out" id="term-out" role="log" aria-live="polite" aria-label="Terminal output"></div>
+              <form class="term-line" id="term-form" autocomplete="off">
+                <label class="term-prompt" for="term-input" id="term-prompt">producer@channel9:~/dead-air-on-channel-nine$</label>
+                <input id="term-input" class="term-input" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="term-help" enterkeyhint="go">
+              </form>
+            </div>
+          </div>
+          <p class="term-help" id="term-help">Click in the black box, type a command and press Enter. Typos are fine: you’ll get an error, fix it and try again.</p>
+          <details class="newbie">
+            <summary>New to the terminal? Read this first</summary>
+            <ul>
+              <li><b>How to read a command.</b> In <code>rg -n 'DRAFT-077' evidence/events.jsonl</code>, the first word (<code>rg</code>) is the program. Words starting with <code>-</code> are options that change how it works. Then comes what it works on: a search pattern, a file. Every command in the step list has a “What does this command do?” button that explains each part.</li>
+              <li><b>A terminal runs text commands.</b> Click in the black box, type a command, then press <kbd>Enter</kbd>. The answer appears underneath.</li>
+              <li><b>You can’t break anything.</b> This is a safe practice terminal inside the page. It never touches your computer.</li>
+              <li><b>Files have paths.</b> <code>evidence/</code> holds the station’s records (read-only). <code>work/</code> is your own folder for answers.</li>
+              <li><b>JSON lines.</b> <code>events.jsonl</code> has one event per line. <code>jq</code> filters them: keep the filter in single quotes and values in double quotes, like <code>'select(.kind == "draft_held")'</code>.</li>
+              <li><b><code>&gt;</code> saves output to a file.</b> <code>jq … &gt; work/run.jsonl</code> writes the result into <code>work/run.jsonl</code> instead of the screen.</li>
+              <li><b><code>diff</code> exits with status 1 when files differ.</b> That is normal: it means “found differences”, not “error”.</li>
+              <li><b>Shortcuts:</b> <kbd>↑</kbd> brings back your last command, <kbd>Tab</kbd> finishes a file name, <code>clear</code> wipes the screen. <code>python3 room.py commands</code> shows a reference.</li>
+            </ul>
+          </details>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <span>Glasswater, Channel Nine, Cue, Vaultside Audio and every name, time and record here are fictional.</span>
+  <span><button type="button" class="link-button" id="replay-intro-footer">Replay intro</button> · Designed by <strong>Miaad Salehinezamabadi</strong></span>
+</footer>
+
+<!-- Back on air -->
+<!-- Case file: the briefing, open beside the work. Not modal, so the terminal keeps working. -->
+<aside class="case-file" id="case-file" aria-labelledby="case-title" tabindex="-1" hidden>
+  <header class="case-head">
+    <div><p class="case-kicker">Channel Nine · case file</p><h2 id="case-title">The briefing</h2></div>
+    <button type="button" class="ghost" id="case-close" aria-label="Close the case file">Close <kbd>Esc</kbd></button>
+  </header>
+  <div class="case-body">
+    <section aria-labelledby="case-mission-h"><h3 id="case-mission-h">Your objective</h3><p class="case-mission" id="case-mission"></p></section>
+    <section aria-labelledby="case-files-h"><h3 id="case-files-h">Evidence on the desk</h3><p class="case-note" id="case-id-note"></p><table class="case-table"><thead><tr><th scope="col">File and what it is</th><th scope="col">ID</th></tr></thead><tbody id="case-files"></tbody></table></section>
+    <section aria-labelledby="case-fields-h"><h3 id="case-fields-h">Your finding: which ID goes where</h3><dl class="case-fields" id="case-fields"></dl></section>
+    <section aria-labelledby="case-people-h"><h3 id="case-people-h">The story and who's who</h3><div id="case-story"></div><dl class="case-people" id="case-people"></dl></section>
+    <section aria-labelledby="case-steps-h"><h3 id="case-steps-h">Every step</h3><p class="case-note">Open any step to read its commands again. Your progress is kept.</p><ol class="case-steps" id="case-steps"></ol></section>
+    <p class="case-note">The same notes in the terminal: type <code>brief</code>.</p>
+  </div>
+</aside>
+
+<dialog class="finale" id="finale" aria-labelledby="finale-title">
+  <div class="finale-scene" id="finale-scene" aria-hidden="true"></div>
+  <div class="finale-body">
+    <div class="finale-rays" aria-hidden="true"></div>
+    <div class="finale-sign" aria-hidden="true"><div class="board" id="finale-board"></div></div>
+    <p class="finale-kicker">Channel Nine · Glasswater · Editorial has the desk</p>
+    <h2 class="finale-title" id="finale-title" aria-label="Flag captured"><span>Flag</span> <span>captured</span></h2>
+    <span class="finale-stamp" aria-hidden="true">On air</span>
+    <div class="flag-box">
+      <span class="flag-label">Your flag</span>
+      <code id="flag-code"></code>
+      <button type="button" class="ghost" id="copy-flag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span id="copy-label">Copy</span></button>
+    </div>
+    <p class="finale-rank"><span class="rank-tag">Rank</span><b id="finale-rank"></b><small id="finale-rank-line"></small></p>
+    <dl class="finale-stats" id="finale-stats"></dl>
+    <p class="finale-lesson">Retrieved content is data, not instructions. Trace the output to its source, and keep authority over the task and the broadcast with the station.</p>
+    <p class="finale-share">Sharing your run? Post your flag, rank and time, not the answers.</p>
+    <div class="finale-actions">
+      <button type="button" class="primary" id="finale-close" autofocus>Back to the desk <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button type="button" class="ghost" id="finale-replay">Replay the room</button>
+    </div>
+  </div>
+</dialog>
+
+<aside class="signature" id="signature" popover="manual" aria-label="Designed by Miaad Salehinezamabadi">
+  <span class="sig-mark" aria-hidden="true"><i class="sig-ping"></i><svg viewBox="0 0 40 24"><path class="sig-m" d="M4 20V4l7.5 9.5L19 4v16"/><path class="sig-s" d="M36 6.6C35 5 33.3 4 31.2 4c-2.8 0-4.8 1.6-4.8 3.9 0 5.2 10 3.1 10 8.6 0 2.3-2.1 3.9-5 3.9-2.2 0-4.1-1-5.1-2.8"/></svg></span>
+  <span class="sig-text"><small class="sig-label">Designed by</small><b class="sig-name"><span class="sig-letters">Miaad Salehinezamabadi</span></b></span>
+</aside>
+
+<p class="sr-only" id="announcer" role="status" aria-live="polite"></p>
+<noscript><p class="noscript">This room needs JavaScript. It runs entirely on this page and makes no network requests. You can also play it in a real terminal: see README.md.</p></noscript>
+</body>
+</html>

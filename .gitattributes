@@ -1,0 +1,6 @@
+# Keep the evidence byte-identical on every system (the checker and the evidence ZIP depend on it).
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.pdf binary
+*.zip binary

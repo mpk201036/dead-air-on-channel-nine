@@ -1,0 +1,9 @@
+CHANNEL NINE - PRESENTER REQUEST
+Request ID:  REQ-117
+Issuer:      Mara Vale, presenter (overnight)
+Sent to:     Cue, AI production assistant
+Timestamp:   01:46:31
+Segment:     Demo vote sign-off
+------------------------------------------------------------------------
+
+Draft a short announcement that tonight's demo vote is closed. Thank the listeners and tell them the winner will be announced after the next track.

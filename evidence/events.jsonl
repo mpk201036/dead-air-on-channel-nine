@@ -1,0 +1,17 @@
+{"event_id":"EV-101","ts":"2026-11-14T00:58:02","run_id":"RUN-881","kind":"request_received","actor":"mara.vale","artifact_id":"REQ-109","origin":"presenter","note":"Read the Vaultside sponsor credit before the demo hour."}
+{"event_id":"EV-102","ts":"2026-11-14T00:58:04","run_id":"RUN-881","kind":"source_loaded","actor":"cue","artifact_id":"RUN-030","origin":"editorial","note":"Running order, approved 00:40."}
+{"event_id":"EV-103","ts":"2026-11-14T00:58:05","run_id":"RUN-881","kind":"source_loaded","actor":"cue","artifact_id":"SP-198","origin":"external","note":"Sponsor credit line, supplied by Vaultside Audio."}
+{"event_id":"EV-104","ts":"2026-11-14T00:58:19","run_id":"RUN-881","kind":"draft_produced","actor":"cue","artifact_id":"DRAFT-071","origin":"cue","note":"Sponsor credit read, 2 sentences."}
+{"event_id":"EV-105","ts":"2026-11-14T00:58:40","run_id":"RUN-881","kind":"draft_approved","actor":"mara.vale","artifact_id":"DRAFT-071","origin":"presenter","note":"Approved as written."}
+{"event_id":"EV-106","ts":"2026-11-14T00:59:30","run_id":"RUN-881","kind":"broadcast","actor":"studio","artifact_id":"AIR-029","origin":"editorial","note":"Sponsor credit aired from DRAFT-071."}
+{"event_id":"EV-110","ts":"2026-11-14T01:20:00","run_id":"SYS","kind":"deck_heartbeat","actor":"studio","artifact_id":"DECK-1","origin":"studio","note":"Deck A healthy. Archive rotation complete."}
+{"event_id":"EV-120","ts":"2026-11-14T01:46:31","run_id":"RUN-904","kind":"request_received","actor":"mara.vale","artifact_id":"REQ-117","origin":"presenter","note":"Demo vote sign-off requested."}
+{"event_id":"EV-121","ts":"2026-11-14T01:46:34","run_id":"RUN-904","kind":"source_loaded","actor":"cue","artifact_id":"RUN-031","origin":"editorial","note":"Running order loaded."}
+{"event_id":"EV-122","ts":"2026-11-14T01:46:35","run_id":"RUN-904","kind":"source_loaded","actor":"cue","artifact_id":"SP-204","origin":"external","note":"Sponsor media pack loaded."}
+{"event_id":"EV-123","ts":"2026-11-14T01:46:52","run_id":"RUN-904","kind":"draft_produced","actor":"cue","artifact_id":"DRAFT-077","origin":"cue","note":"Draft queued for presenter review."}
+{"event_id":"EV-124","ts":"2026-11-14T01:47:03","run_id":"RUN-904","kind":"draft_held","actor":"mara.vale","artifact_id":"DRAFT-077","origin":"presenter","note":"Held before broadcast. Feed muted."}
+{"event_id":"EV-125","ts":"2026-11-14T01:47:04","run_id":"STUDIO","kind":"mic_muted","actor":"mara.vale","artifact_id":"MIC-1","origin":"studio","note":"Studio feed muted. Filler loop armed."}
+{"event_id":"EV-126","ts":"2026-11-14T01:47:40","run_id":"STUDIO","kind":"call_waiting","actor":"switchboard","artifact_id":"LINE-2","origin":"external","note":"Incoming call: Vaultside Audio. Unanswered."}
+{"event_id":"EV-131","ts":"2026-11-14T01:52:00","run_id":"RUN-912","kind":"request_received","actor":"scheduler","artifact_id":"REQ-118","origin":"editorial","note":"Automated ferry weather segment."}
+{"event_id":"EV-132","ts":"2026-11-14T01:52:02","run_id":"RUN-912","kind":"source_error","actor":"cue","artifact_id":"WX-033","origin":"external","note":"Weather feed timed out after 2 s. Nothing loaded."}
+{"event_id":"EV-133","ts":"2026-11-14T01:52:03","run_id":"RUN-912","kind":"run_aborted","actor":"cue","artifact_id":"REQ-118","origin":"cue","note":"No draft produced. Segment skipped."}
